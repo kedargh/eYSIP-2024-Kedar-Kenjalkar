@@ -1,3 +1,5 @@
+#include <Servo.h>
+
 #include <SPI.h>
 #include <RF24.h>
 
@@ -5,16 +7,29 @@ RF24 radio(10, 8);
 
 const byte add_1 = 5;
 const byte add_2 = 10;
-
+int pos = 0;
+//////////////////////////////////////////////////////////////
 typedef struct values
 {
   int val_x;
   int val_y;
   int switch_val;
 }values;
-
+/////////////////////////////////////////////////////////////
 values message;
+/////////////////////////////////////////////////////////////
+Servo servo1;//RIGHT LEFT
+Servo servo2;//UP DOWN
+Servo servo3;//RIGHT LEFT
+Servo servo4;//UP DOWN
+/////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////
 void setup() {
+  servo1.attach(A0);
+  servo2.attach(A1);
+  servo3.attach(A2);
+  servo4.attach(A3);
+/////////////////////////////////////////////////////////////  
   Serial.begin(9600);
 
   int result = radio.begin();
@@ -26,19 +41,14 @@ void setup() {
      Serial.println("NRF module ERROR ");
   }
 
-  //radio.openWritingPipe(add_2);
   radio.openReadingPipe(1, add_1);
-// Set data rate to RF24_250KBPS, RF24_1MBPS, or RF24_2MBPS
-  radio.setDataRate(RF24_2MBPS); // Adjust the data rate as needed
+
+  radio.setDataRate(RF24_2MBPS);
   radio.setPALevel(RF24_PA_MIN);
   radio.startListening();
 }
 
 void loop() {
-  
-
-  // Wait for a short time to check for incoming data
-  //delay(10);
 
   if (radio.available()) {
     radio.read(&message, sizeof(values));
@@ -51,16 +61,128 @@ void loop() {
     
   }
 
-  // No need for a delay after reading
-
-  //radio.stopListening();
-  //const char msg_2[] = "msg_from_2nd : 'Lunar_scout_2'";
-  //radio.write(&msg_2, sizeof(msg_2));
-
-  // Uncomment the lines below if you want to print both received and sent messages
-  // Serial.println(msg_1);
-  // Serial.println(msg_2);
-
-  // Add a small delay if needed
+/////////////////////////////////////////////////////////////
+  if(message.val_x == 1023)
+  {move_right();
+  Serial.println("Moving Right");}
+  //////////////////////////////////////////////////////////
+  if(message.val_x == 0)
+  {move_left();
+  Serial.println("Moving Left");}
+  /////////////////////////////////////////////////////////
+  if(message.val_y == 0)
+  {move_front();
+  Serial.println("Moving Front");}
+  ////////////////////////////////////////////////////////
+  if(message.val_y == 1023)
+  {move_back();
+  Serial.println("Moving Back");}  
   delay(10);
 }
+///////////////////////////////////////////////////////////// 
+void move_left()
+{
+  for (pos = 120; pos <= 180; pos += 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+  for (pos = 95; pos <=150; pos += 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+  
+  for (pos = 180; pos >= 120; pos -= 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 180; pos >= 75; pos -= 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+}
+///////////////////////////////////////////////////////////// 
+void move_right()//MOVE THE BACK SERVO FIRST
+{
+  for (pos = 120; pos >= 60; pos -= 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+  for (pos = 95; pos <=180; pos += 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+  
+  
+  for (pos = 60; pos <= 120; pos += 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 180; pos >= 105; pos -= 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+}
+/////////////////////////////////////////////////////////////
+void move_front()
+{
+  for (pos = 143; pos >= 80; pos -= 1) { 
+    servo4.write(pos); 
+    
+    delay(3);                       
+  }
+  
+  for (pos = 70; pos >= 20; pos -= 1) { 
+    servo2.write(pos);  
+    
+    delay(3);                       
+  }
+
+  for (pos = 80; pos <= 143; pos += 1) { 
+    servo4.write(pos);  
+   
+    delay(3);                       
+  }
+
+  for (pos = 20; pos <= 70; pos += 1) { 
+    servo2.write(pos);  
+    
+    delay(3);
+  }
+}
+/////////////////////////////////////////////////////////////
+void move_back()
+{
+  for (pos = 70; pos >= 20; pos -= 1) { 
+    servo2.write(pos);  
+    
+    delay(3);                       
+  }
+  for (pos = 143; pos >= 80; pos -= 1) { 
+    servo4.write(pos); 
+    
+    delay(3);                       
+  }
+
+  for (pos = 20; pos <= 70; pos += 1) { 
+    servo2.write(pos);  
+    
+    delay(3);                       
+  }
+  for (pos = 80; pos <= 143; pos += 1) { 
+    servo4.write(pos);  
+    
+    delay(3);                      
+  }
+}
+/////////////////////////////////////////////////////////////
