@@ -17,12 +17,14 @@ typedef struct values
 }values;
 /////////////////////////////////////////////////////////////
 values message;
+
 /////////////////////////////////////////////////////////////
 Servo servo1;//RIGHT LEFT
 Servo servo2;//UP DOWN
 Servo servo3;//RIGHT LEFT
 Servo servo4;//UP DOWN
 /////////////////////////////////////////////////////////////
+
 /////////////////////////////////////////////////////////////
 void setup() {
   servo1.attach(A0);
@@ -31,7 +33,11 @@ void setup() {
   servo4.attach(A3);
 /////////////////////////////////////////////////////////////  
   Serial.begin(9600);
-
+/////////////////////////////////////////////////////////////
+message.val_x = 512;
+message.val_y = 512;
+message.switch_val = 0;
+/////////////////////////////////////////////////////////////
   int result = radio.begin();
 
   if (result) {
@@ -40,14 +46,14 @@ void setup() {
   else {
      Serial.println("NRF module ERROR ");
   }
-
+  reset();
   radio.openReadingPipe(1, add_1);
 
   radio.setDataRate(RF24_2MBPS);
   radio.setPALevel(RF24_PA_MIN);
   radio.startListening();
 }
-
+///////////////////////////////////////////////////////////////
 void loop() {
 
   if (radio.available()) {
@@ -77,7 +83,7 @@ void loop() {
   if(message.val_y == 1023)
   {move_back();
   Serial.println("Moving Back");}  
-  delay(10);
+  
 }
 ///////////////////////////////////////////////////////////// 
 void move_left()
@@ -104,6 +110,8 @@ void move_left()
     
     delay(3);                       
   }
+  reset();
+  
 }
 ///////////////////////////////////////////////////////////// 
 void move_right()//MOVE THE BACK SERVO FIRST
@@ -113,7 +121,7 @@ void move_right()//MOVE THE BACK SERVO FIRST
     
     delay(3);                       
   }
-  for (pos = 95; pos <=180; pos += 1) { 
+  for (pos = 95; pos >=60; pos -= 1) { 
     servo3.write(pos);   
     
     delay(3);                       
@@ -126,11 +134,12 @@ void move_right()//MOVE THE BACK SERVO FIRST
     delay(3);                       
   }
 
-  for (pos = 180; pos >= 105; pos -= 1) { 
+  for (pos = 60; pos <= 95; pos += 1) { 
     servo3.write(pos);   
     
     delay(3);                       
   }
+  reset();
 
 }
 /////////////////////////////////////////////////////////////
@@ -159,6 +168,8 @@ void move_front()
     
     delay(3);
   }
+  reset();
+  
 }
 /////////////////////////////////////////////////////////////
 void move_back()
@@ -184,5 +195,15 @@ void move_back()
     
     delay(3);                      
   }
+  reset();
+ 
 }
 /////////////////////////////////////////////////////////////
+
+void reset()
+{
+  servo1.write(120);
+  servo2.write(61);
+  servo3.write(94);
+  servo4.write(143);
+}
