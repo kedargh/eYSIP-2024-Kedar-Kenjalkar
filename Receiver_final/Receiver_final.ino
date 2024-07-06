@@ -23,6 +23,9 @@ Servo servo1;//RIGHT LEFT
 Servo servo2;//UP DOWN
 Servo servo3;//RIGHT LEFT
 Servo servo4;//UP DOWN
+Servo servo5;//RIGHT LEFT
+Servo servo6;//UP DOWN
+
 /////////////////////////////////////////////////////////////
 
 /////////////////////////////////////////////////////////////
@@ -31,6 +34,8 @@ void setup() {
   servo2.attach(A1);
   servo3.attach(A2);
   servo4.attach(A3);
+  servo5.attach(A4);
+  servo6.attach(A5);
 /////////////////////////////////////////////////////////////  
   Serial.begin(9600);
 /////////////////////////////////////////////////////////////
@@ -72,11 +77,11 @@ void loop() {
   {move_right();
   Serial.println("Moving Right");}
   //////////////////////////////////////////////////////////
-  if(message.val_x == 0)
+  if(message.val_x < 100)
   {move_left();
   Serial.println("Moving Left");}
   /////////////////////////////////////////////////////////
-  if(message.val_y == 0)
+  if(message.val_y < 100)
   {move_front();
   Serial.println("Moving Front");}
   ////////////////////////////////////////////////////////
@@ -98,6 +103,12 @@ void move_left()
     
     delay(3);                       
   }
+
+  for (pos = 134; pos <= 162; pos += 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
   
   for (pos = 180; pos >= 120; pos -= 1) { 
     servo1.write(pos);   
@@ -107,6 +118,12 @@ void move_left()
 
   for (pos = 180; pos >= 75; pos -= 1) { 
     servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 162; pos >= 134; pos -= 1) { 
+    servo5.write(pos);   
     
     delay(3);                       
   }
@@ -127,6 +144,11 @@ void move_right()//MOVE THE BACK SERVO FIRST
     delay(3);                       
   }
   
+  for (pos = 134; pos >= 88; pos -= 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
   
   for (pos = 60; pos <= 120; pos += 1) { 
     servo1.write(pos);   
@@ -136,6 +158,12 @@ void move_right()//MOVE THE BACK SERVO FIRST
 
   for (pos = 60; pos <= 95; pos += 1) { 
     servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 88; pos <= 134; pos += 1) { 
+    servo5.write(pos);   
     
     delay(3);                       
   }
@@ -174,12 +202,12 @@ void move_front()
 /////////////////////////////////////////////////////////////
 void move_back()
 {
-  for (pos = 70; pos >= 20; pos -= 1) { 
+  for (pos = 70; pos >= 50; pos -= 1) { 
     servo2.write(pos);  
     
     delay(3);                       
   }
-  for (pos = 143; pos >= 80; pos -= 1) { 
+  for (pos = 143; pos >= 70; pos -= 1) { 
     servo4.write(pos); 
     
     delay(3);                       
@@ -196,7 +224,7 @@ void move_back()
     delay(3);                      
   }
   reset();
- 
+   
 }
 /////////////////////////////////////////////////////////////
 
@@ -206,4 +234,6 @@ void reset()
   servo2.write(61);
   servo3.write(94);
   servo4.write(143);
+  servo5.write(134);
+  
 }
