@@ -1,62 +1,298 @@
-#include <nRF24L01.h>
-#include <printf.h>
-#include <RF24.h>
-#include <RF24_config.h>
 #include <Servo.h>
+
 #include <SPI.h>
-typedef struct message
+#include <RF24.h>
+
+RF24 radio(10, 9);
+
+const byte add_1 = 5;
+const byte add_2 = 10;
+int pos = 0;
+//////////////////////////////////////////////////////////////
+typedef struct values
 {
-  float x_value;
-  float y_value;
-  int switch_value;
-}message;
-message m2;
-///////////////////////////////////////////////////////
-RF24 radio(8,7);
-///////////////////////////////////////////////////////
-uint8_t address[][6] = { "1Node", "2Node" };
-///////////////////////////////////////////////////////
-Servo servo1,servo2,servo3,servo4,servo5,servo6,servo7;
-//Lets consider for forward movement we are using servos - 1,3,5,7
-//Lets consider for sideward movement we are using servos - 2,4,6
-///////////////////////////////////////////////////////
+  int val_x;
+  int val_y;
+  int switch_val;
+}values;
+/////////////////////////////////////////////////////////////
+values message;
+
+/////////////////////////////////////////////////////////////
+Servo servo1;//RIGHT LEFT
+Servo servo2;//UP DOWN
+Servo servo3;//RIGHT LEFT
+Servo servo4;//UP DOWN
+Servo servo5;//RIGHT LEFT
+Servo servo6;//UP DOWN
+
+/////////////////////////////////////////////////////////////
+
+/////////////////////////////////////////////////////////////
 void setup() {
-  // put your setup code here, to run once:
+  servo1.attach(A0);
+  servo2.attach(A1);
+  servo3.attach(A2);
+  servo4.attach(A3);
+  servo5.attach(A4);
+  servo6.attach(A5);
+/////////////////////////////////////////////////////////////  
   Serial.begin(9600);
-  while (!Serial) {
-    // some boards need to wait to ensure access to serial over USB
-  }
+/////////////////////////////////////////////////////////////
+message.val_x = 512;
+message.val_y = 512;
+message.switch_val = 0;
+/////////////////////////////////////////////////////////////
+  int result = radio.begin();
 
-  // initialize the transceiver on the SPI bus
-  if (!radio.begin()) {
-    Serial.println(F("radio hardware is not responding!!"));
-    while (1) {}  // hold in infinite loop
+  if (result) {
+    Serial.println("NRF module Working");
+  } 
+  else {
+     Serial.println("NRF module ERROR ");
   }
+  reset();
+  radio.openReadingPipe(1, add_1);
 
-   
-  radio.openReadingPipe(1, address[1]);
   radio.setDataRate(RF24_2MBPS);
-  radio.setPALevel(RF24_PA_LOW);
-  radio.startListening();
-  Serial.println("Radio configured properly entering the loop function");
+  radio.setPALevel(RF24_PA_MIN);
+  //radio.startListening();
 }
-
+///////////////////////////////////////////////////////////////
 void loop() {
-  // put your main code here, to run repeatedly:
-  uint8_t pipe;
-  if (radio.available())
-  {
-    radio.read(&m2, sizeof(m2));
-    Serial.println("Received all the values of the joystick ");
-    Serial.print("X value of joystick = ");
-    Serial.println(m2.x_value);
-    Serial.print("Y value of joystick = ");
-    Serial.println(m2.y_value);
-    Serial.print("Switch value of joystick = ");
-    Serial.println(m2.switch_value);
+  radio.startListening();
+  if (radio.available()) {
+    radio.read(&message, sizeof(values));
+    Serial.print("X : ");
+    Serial.print(message.val_x);
+    Serial.print("Y : ");
+    Serial.print(message.val_y);
+    Serial.print("Switch : ");
+    Serial.println(message.switch_val);
+    
+  }
+
+/////////////////////////////////////////////////////////////
+  //if(message.val_x == 1023)
+  //{move_right();
+  //Serial.println("Moving Right");}
+  //////////////////////////////////////////////////////////
+  //if(message.val_x == 0)
+  //{move_left();
+  //Serial.println("Moving Left");}
+  /////////////////////////////////////////////////////////
+  //if(message.val_y == 0)
+  //{move_front();
+  //Serial.println("Moving Front");}
+  ////////////////////////////////////////////////////////
+  //if(message.val_y == 1023)
+  //{move_back();
+//Serial.println("Moving Back");}  
+
+  reset();
+  reset();
+  reset();
+  reset();
+  move_front();
+  move_front();
+  move_front();
+  move_front();
+  move_front();
+  move_back();
+  move_front();
+  move_front();
+  move_front();
+  reset();
+  delay(5000);
+  move_left();
+  move_left();
+  move_left();
+  reset();
+  delay(5000);
+  move_right();
+  move_right();
+  move_right();
+  reset();
+  delay(1000000000);
+}
+///////////////////////////////////////////////////////////// 
+void move_left()
+{ servo2.write(61);
+  servo4.write(143);
+  servo6.write(110);
+  for (pos = 120; pos <= 180; pos += 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+  for (pos = 95; pos <=120; pos += 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 134; pos <= 162; pos += 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
+  
+  for (pos = 180; pos >= 120; pos -= 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 180; pos >= 75; pos -= 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 162; pos >= 134; pos -= 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
+  reset();
+  
+}
+///////////////////////////////////////////////////////////// 
+void move_right()//MOVE THE BACK SERVO FIRST
+{ servo2.write(61);
+  servo4.write(143);
+  servo6.write(110);
+  for (pos = 120; pos >= 60; pos -= 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+  for (pos = 95; pos >=60; pos -= 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+  
+  for (pos = 134; pos >= 88; pos -= 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
+  
+  for (pos = 60; pos <= 120; pos += 1) { 
+    servo1.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 60; pos <= 95; pos += 1) { 
+    servo3.write(pos);   
+    
+    delay(3);                       
+  }
+
+  for (pos = 88; pos <= 134; pos += 1) { 
+    servo5.write(pos);   
+    
+    delay(3);                       
+  }
+  reset();
+
+}
+/////////////////////////////////////////////////////////////
+void move_front()
+{ servo1.write(120);
+  servo3.write(94);
+  servo5.write(134);
+  for (pos = 110; pos >= 85; pos -= 1) { 
+    servo6.write(pos);  
+    
+    delay(10);                       
+  }
+  
+  for (pos = 143; pos >= 120; pos -= 1) { 
+    servo4.write(pos); 
+    
+    delay(10);                       
+  }
+  
+  for (pos = 70; pos >= 20; pos -= 1) { 
+    servo2.write(pos);  
+    
+    delay(10);                       
+  }
+
+  for (pos = 85; pos <= 110; pos += 1) { 
+    servo6.write(pos);  
+    
+    delay(10);                       
+  }
+
+  for (pos = 120; pos <= 143; pos += 1) { 
+    servo4.write(pos);  
+   
+    delay(10);                       
+  }
+
+  for (pos = 20; pos <= 70; pos += 1) { 
+    servo2.write(pos);  
+    
+    delay(10);
   }
 
   
+  reset();
   
+}
+/////////////////////////////////////////////////////////////
+void move_back()
+{ servo1.write(120);
+  servo3.write(94);
+  servo5.write(134);
+  for (pos = 70; pos >= 50; pos -= 1) { 
+    servo2.write(pos);  
+    
+    delay(10);                       
+  }
+  for (pos = 143; pos >= 120; pos -= 1) { 
+    servo4.write(pos); 
+    
+    delay(10);                       
+  }
+  for (pos = 110; pos >= 85; pos -= 1) { 
+    servo6.write(pos);  
+    
+    delay(10);                       
+  }
 
+  for (pos = 20; pos <= 70; pos += 1) { 
+    servo2.write(pos);  
+    
+    delay(10);                       
+  }
+  for (pos = 120; pos <= 143; pos += 1) { 
+    servo4.write(pos);  
+    
+    delay(10);                      
+  }
+  for (pos = 85; pos <= 110; pos += 1) { 
+    servo6.write(pos);  
+    
+    delay(10);                       
+  }
+
+  
+  reset();
+   
+}
+/////////////////////////////////////////////////////////////
+
+void reset()
+{
+  servo1.write(120);
+  servo2.write(61);
+  servo3.write(94);
+  servo4.write(143);
+  servo5.write(134);
+  servo6.write(110);
 }
